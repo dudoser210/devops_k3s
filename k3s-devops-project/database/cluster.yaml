@@ -1,0 +1,37 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: app-db
+  namespace: database
+spec:
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.4
+  primaryUpdateStrategy: unsupervised
+  bootstrap:
+    initdb:
+      database: tasks
+      owner: app
+      secret:
+        name: app-db-credentials
+  storage:
+    storageClass: local-path
+    size: 2Gi
+  resources:
+    requests: {memory: 512Mi, cpu: 250m}
+    limits: {memory: 1Gi, cpu: "1"}
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://cnpg-backups/app-db/
+      endpointURL: http://minio.storage.svc.cluster.local:9000
+      s3Credentials:
+        accessKeyId:
+          name: minio-backup-credentials
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: minio-backup-credentials
+          key: ACCESS_SECRET_KEY
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
+    retentionPolicy: "7d"
