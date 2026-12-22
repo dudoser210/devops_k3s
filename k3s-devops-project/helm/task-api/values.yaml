@@ -1,0 +1,17 @@
+replicaCount: 3
+image:
+  repository: task-api
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+service:
+  type: NodePort
+  port: 8000
+  nodePort: 30080
+database:
+  host: app-db-rw.database.svc.cluster.local
+  port: 5432
+  name: tasks
+  secretName: app-db-credentials
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 512Mi}
